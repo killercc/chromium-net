@@ -1,0 +1,37 @@
+name: Chromium Net
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: cache
+        with:
+          path: .work
+          key: chromium-net-${{ hashFiles('chromium/source.sha256', 'chromium/*.txt', 'chromium/*.patch') }}-${{ hashFiles('chromium/args.gn', 'example/**') }}
+          restore-keys: |
+            chromium-net-${{ hashFiles('chromium/source.sha256', 'chromium/*.txt', 'chromium/*.patch') }}-
+      - name: Verify sources and build graph
+        id: prepare
+        run: ./build.sh --prepare-only
+      - name: Build the network stack and run the standalone example
+        run: ./build.sh --offline
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && steps.prepare.outcome == 'success' }}
+        with:
+          path: .work
+          key: ${{ steps.cache.outputs.cache-primary-key }}

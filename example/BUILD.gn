@@ -1,0 +1,20 @@
+import("//crypto/features.gni")
+
+assert(is_linux && !use_nss_certs && !use_blink)
+
+executable("net_example") {
+  # //base omits this Linux OOM helper in builds without Blink.
+  sources = [
+    "//base/process/memory.cc",
+    "net_example.cc",
+  ]
+  deps = [
+    "//base",
+    "//base:i18n",
+    "//base/allocator:buildflags",
+    "//crypto",
+    "//net",
+    "//third_party/boringssl",
+    "//url",
+  ]
+}
