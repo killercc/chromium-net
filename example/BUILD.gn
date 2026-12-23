@@ -1,6 +1,6 @@
 import("//crypto/features.gni")
 
-assert(is_linux && !use_nss_certs && !use_blink)
+assert(is_linux && !use_nss_certs)
 
 executable("net_example") {
   # //base omits this Linux OOM helper in builds without Blink.

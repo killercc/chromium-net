@@ -31,7 +31,7 @@ jobs:
       - name: Build the network stack and run the standalone example
         run: ./build.sh --offline
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && steps.prepare.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && hashFiles('.work/source-path') != '' }}
         with:
           path: .work
           key: ${{ steps.cache.outputs.cache-primary-key }}
